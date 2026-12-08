@@ -6,7 +6,7 @@ Hi-Coding Backend는 AWS EC2, MySQL RDS, S3, Nginx, Docker, Jenkins를 이용해
 
 ## 배포 구조
 
-![Hi-Coding Architecture](images/hi-coding-architecture.png)
+![Hi-Coding Architecture](images/hi-coding-architecture.svg)
 
 ```text
 Client / Browser
@@ -258,8 +258,12 @@ sudo fail2ban-client status nginx
 sudo fail2ban-client set nginx unbanip {IP}
 ```
 
+## 운영 중 보안 정책 변경 기록
+
+GeoIP를 활용한 국가별 접근 제한을 구성했습니다. Nginx 요청 횟수 제한(rate limiting)도 검토·적용했지만, 정상 요청까지 제한되는 문제가 있어 이후 해당 제한 설정을 제거했습니다. 이 내용은 최종적으로 계속 사용한 정책 목록이 아니라 **당시 설정 변경 이력**입니다.
+
 ## 정리
 
 Hi-Coding 배포 과정에서는 단순히 애플리케이션을 실행하는 것뿐 아니라, EC2/RDS/S3/Nginx/HTTPS/Jenkins/Docker를 연결해 하나의 운영 환경을 구성하는 경험을 했습니다.
 
-이 과정에서 얻은 운영상의 한계와 개선 필요성을 바탕으로 Home-Socket에서는 Redis, Kafka, GitHub Actions, Oracle Cloud, PostgreSQL, health check, rollback, Fail2Ban 등을 추가로 구성했습니다.
+서버의 메모리 부족 문제와 외부 비정상 접근에 대응하기 위해 Swap, Nginx, Fail2Ban 등을 설정했습니다. 배포 설정과 운영 경험을 재현 가능한 형태로 기록한 아카이브입니다.

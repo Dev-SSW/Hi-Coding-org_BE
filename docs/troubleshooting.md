@@ -170,8 +170,8 @@ echo '/root/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 - UFW로 필요한 포트만 허용
 - Nginx access log 기반 Fail2Ban 설정
-- GeoIP 기반 국가 제한도 검토
-- Nginx rate limit 값 조정
+- GeoIP 기반 국가별 접근 제한을 구성
+- Nginx 요청 제한 설정을 적용한 뒤 정상 요청에 영향을 주어 이후 제거
 
 ```text
 Nginx access log
@@ -181,7 +181,7 @@ Nginx access log
 
 ### Nginx limit 문제
 
-초기 rate limit 값이 낮아 정상 요청도 제한될 가능성이 있었습니다. 요청 제한 수치를 조정해 정상 사용자 요청과 비정상 요청 차단 사이의 균형을 맞췄습니다.
+초기에 Nginx 요청 제한(rate limiting)을 설정했으나 정상 요청도 차단되는 문제가 있어, 설정값을 조정하는 과정을 거친 뒤 해당 제한을 제거했습니다. 비정상 접근 대응은 Nginx 로그와 Fail2Ban, GeoIP 설정을 함께 검토했습니다.
 
 ---
 
@@ -252,7 +252,7 @@ Jenkins를 Docker 컨테이너로 실행하면서 Jenkins 내부에서 Docker bu
 
 ### 적용 및 학습
 
-처음에는 Jenkins 컨테이너 안에 Docker를 설치하는 방식으로 접근했지만, 실무적으로는 host Docker daemon socket을 mount하는 Docker out of Docker 방식이 많이 사용된다는 점을 학습했습니다.
+Jenkins 컨테이너에서 호스트의 Docker 소켓을 마운트하여, Jenkins가 호스트 Docker 데몬으로 이미지 빌드·게시 작업을 실행하도록 구성했습니다.
 
 ```bash
 -v /var/run/docker.sock:/var/run/docker.sock
