@@ -1,263 +1,86 @@
 # Hi-Coding Backend
 
-> 스마트팜 키트 쇼핑몰과 식물 관리 기능을 제공하는 Spring Boot 기반 백엔드 프로젝트입니다.  
-> AWS EC2, MySQL RDS, S3, Docker, Jenkins 기반 배포 환경을 구성했으며, 이후 운영 구조 개선 프로젝트인 [Home-Socket](https://github.com/Dev-SSW/Home-Socket)으로 확장·리팩토링했습니다.
+> **스마트팜 키트 쇼핑몰과 식물 관리 서비스를 구현한 Java/Spring Boot 팀 프로젝트.** 커머스 API 개발과 AWS 서버 운영 과정에서 경험한 문제 해결을 중심으로 정리했습니다.
 
-## 프로젝트 개요
+**Team Project** · Java 17 / Spring Boot 3.3.4 · AWS EC2 / RDS / S3 · Jenkins / Docker  
+**운영 상태:** 비용 관리 목적으로 서비스 종료 (배포 및 트러블슈팅 기록 보존)
 
-Hi-Coding Backend는 쇼핑몰 도메인과 식물 관리 도메인을 함께 다루는 백엔드 프로젝트입니다.
+## 프로젝트 소개
 
-회원 인증, 상품/카테고리, 장바구니, 주문, 결제, 배송, 쿠폰 기능을 제공하며, 사용자가 구매한 재배 기기를 등록하면 식물 관리 기능을 사용할 수 있도록 권한을 확장합니다. 또한 AWS S3를 이용해 식물 이미지와 업로드 파일을 외부 스토리지에 저장합니다.
+Hi-Coding은 상품을 구매하고 재배 기기를 등록한 사용자가 식물을 관리할 수 있도록 쇼핑몰과 식물 관리 도메인을 결합한 프로젝트입니다. 인증, 상품·주문·결제·배송·쿠폰, 식물 및 성장 기록 관리 기능을 팀 단위로 개발했습니다.
 
-본 프로젝트는 현재 비용 관리 목적으로 운영 서버를 종료한 상태입니다. 배포 구성과 Jenkins CI/CD 경험은 [`docs/deployment-archive.md`](docs/deployment-archive.md)와 [`docs/jenkins-ci-cd.md`](docs/jenkins-ci-cd.md)에 아카이브 형태로 정리했습니다.
-
----
-
-## Home-Socket과의 관계
-
-Hi-Coding Backend를 구현하고 배포하면서 캐싱, 메시징, 배포 검증, 운영 보안, 성능 최적화 측면의 개선 필요성을 느꼈습니다. 이를 바탕으로 별도 프로젝트인 Home-Socket에서 Redis, Kafka, PostgreSQL, GitHub Actions, Oracle Cloud, Nginx, HTTPS, Fail2Ban을 적용해 운영 구조를 개선했습니다.
-
-| 항목 | Hi-Coding Backend | Home-Socket |
-|---|---|---|
-| 목적 | 쇼핑몰 + 식물 관리 기능 구현 및 AWS 배포 경험 | 기존 경험을 바탕으로 운영 구조 개선 |
-| DB | MySQL RDS | PostgreSQL |
-| 파일 저장 | AWS S3 | 별도 저장소 확장 가능 구조 |
-| CI/CD | Jenkins | GitHub Actions |
-| Cloud | AWS EC2 | Oracle Cloud |
-| Cache | 미적용 | Redis |
-| Messaging | 미적용 | Kafka |
-| 배포 상태 | 서버 종료, 배포 기록 아카이브 | 운영 배포 완료 |
-| 개선 포인트 | 기능 구현과 초기 배포 경험 | 캐싱, 이벤트 처리, CI/CD 검증, 보안 강화 |
-
----
+팀 단위로 구현한 기능과 직접 참여한 작업을 구분해 소개합니다.
 
 ## 주요 기능
 
-### 인증/회원
-
-- JWT 기반 회원가입, 로그인, 토큰 검증, 토큰 재발급
-- Google, Naver OAuth2 로그인
-- `ROLE_USER`, `ROLE_ADMIN`, `ROLE_SOCIAL`, `ROLE_PLANT` 기반 권한 분리
-- 비밀번호 변경 및 회원 정보 조회
-
-### 쇼핑몰
-
-- 상품 조회, 상품명 검색, 상품 단건 조회
-- 관리자 상품 등록/수정/삭제
-- 카테고리 생성/조회/검색/삭제
-- 장바구니 상품 추가, 조회, 수량 변경, 삭제
-- 단건 주문 및 장바구니 기반 주문 생성
-- 주문 취소 및 주문 내역 조회
-- 결제 생성, 처리, 상태별 조회, 환불
-- 배송 생성, 배송 시작/완료/취소, 배송 상태 조회
-- 쿠폰 생성, 발급, 생일 쿠폰 발급, 사용자 쿠폰 조회
-
-### 식물 관리
-
-- 기기 일련번호 등록 후 식물 관리 권한 부여
-- 식물 등록, 조회, 수정, 삭제
-- 식물 이미지 multipart 업로드
-- 식물 성장 기록 등록, 날짜별 조회, 전체 조회
-- 사용자 환경 정보 등록
-- MBTI 응답 기반 식물 추천
-
-### 파일 업로드
-
-- AWS S3 multipart 파일 업로드
-- 업로드된 객체의 S3 URL 반환
-- 식물 이미지 및 일반 파일 업로드에 활용
-
----
+| 도메인 | 팀 프로젝트 구현 기능 |
+| --- | --- |
+| 계정·인증 | JWT 인증·재발급, Google/Naver OAuth2, 역할 기반 API 접근 제어 |
+| 커머스 | 상품·카테고리 검색 및 관리, 장바구니, 주문·결제·환불, 배송, 쿠폰 |
+| 식물 관리 | 기기 등록 후 식물 관리 권한 부여, 식물·성장 기록·환경 정보 관리 |
+| 부가 기능 | MBTI 응답 기반 식물 추천, 이미지 업로드 및 AWS S3 저장 |
 
 ## 기술 스택
 
-| 분류 | 기술 |
-|---|---|
-| Language | Java 17 |
-| Framework | Spring Boot 3.3.4 |
-| Build | Gradle Wrapper 8.10.2 |
-| Web/API | Spring Web, Spring Validation |
-| Persistence | Spring Data JPA, Hibernate |
-| Database | MySQL RDS |
-| Security | Spring Security, JWT, OAuth2 Client |
-| API Docs | springdoc-openapi, Swagger UI |
-| Storage | AWS S3 |
-| Infra | AWS EC2, Docker, Nginx, Certbot |
-| CI/CD | Jenkins, Docker Hub |
-| Config | java-dotenv |
-| Utility | Lombok |
+| 영역 | 주요 기술 |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.3.4, Spring Data JPA, Spring Security |
+| Database | MySQL · Amazon RDS |
+| Storage | Amazon S3 |
+| Infrastructure | AWS EC2, Nginx, HTTPS / Certbot, Docker |
+| CI/CD | Jenkins, GitHub Webhook, Docker Hub |
 
----
+## 시스템 아키텍처
 
-## 아키텍처
+![Hi-Coding AWS 아키텍처](docs/images/hi-coding-architecture.svg)
 
-![Hi-Coding Architecture](docs/images/hi-coding-architecture.png)
+AWS EC2에서 Nginx와 Spring Boot 애플리케이션을 운영하고 MySQL은 RDS로 분리했습니다. 식물 이미지 및 업로드 파일은 S3에 저장했습니다. **현재 운영 서버는 종료**되었으며, 그림은 당시 배포 구성을 설명합니다.
 
-Hi-Coding은 AWS EC2에 Spring Boot 백엔드를 배포하고, 데이터베이스는 MySQL RDS로 분리하는 구조로 구성했습니다. 이미지와 업로드 파일은 AWS S3에 저장했습니다.
+[배포 아카이브](docs/deployment-archive.md) · [S3 연동 문서](docs/aws-s3.md)
 
-배포 환경에서는 EC2에 Nginx와 HTTPS를 구성해 외부 요청을 백엔드 API로 전달했습니다. 자세한 내용은 [docs/deployment-archive.md](docs/deployment-archive.md)를 참고하세요.
+## 주요 엔티티 관계
 
----
+쇼핑몰과 식물 관리가 결합된 도메인을 갖습니다. 아래 그림은 핵심 FK 참조 관계의 요약이며, 전체 스키마를 나타내는 완전한 ERD는 아닙니다.
 
-## Database Schema
+<details>
+<summary><b>엔티티 관계도 펼쳐 보기</b></summary>
 
-![Hi-Coding Database Schema](docs/images/hi-coding-erd.png)
+![Hi-Coding 주요 엔티티 관계](docs/images/hi-coding-erd.svg)
 
-가독성을 위해 관계선은 생략하고, 도메인별 주요 테이블과 PK/FK 컬럼 중심으로 정리했습니다. 테이블 간 관계는 각 테이블의 FK 컬럼을 기준으로 구성됩니다.
+</details>
 
-### 주요 도메인
+## 개인 기여 및 운영 문제 해결
 
-- `User & Account`: 회원, 주소, 기기, 고객 지원
-- `Catalog`: 카테고리, 상품
-- `Engagement`: 위시리스트, 리뷰
-- `Commerce`: 장바구니, 주문, 결제, 배송
-- `IoT & Plant Care`: 식물, 성장 기록, 환경 정보, 식물 추천
-- `Marketing & Community`: 쿠폰, 이벤트, 날씨
+**상품·장바구니·주문 관련 커머스 API 일부 구현**과 **AWS 서버 운영·장애 대응**에 참여했습니다. 협업 과정에서는 API 연동 범위를 조율하고 서버 운영 문제를 해결했습니다.
 
----
+| 경험 | 문제 또는 배경 | 대응 및 확인 사항 |
+| --- | --- | --- |
+| 커머스 API 협업 | 상품·장바구니·주문 도메인 간 데이터 및 API 연동 | 팀원 간 API 연동 범위 협의, 관련 기능 구현 참여 |
+| EC2 메모리 부족 | 저사양 인스턴스에서 애플리케이션·Jenkins·Docker 빌드 동시 운영 | Swap 메모리 설정 및 운영 상태 확인 |
+| 비정상 요청·봇 접근 | 반복적인 403/404 및 경로 탐색 요청 | Nginx 접근 로그 분석, Fail2Ban 적용 및 GeoIP·요청 제한 정책 검토·조정 |
+| HTTPS 및 배포 운영 | HTTP 접근 및 수동 배포의 한계 | Nginx/Certbot 설정, Jenkins 기반 컨테이너 배포 구성 경험 |
 
-## 배포 및 운영 경험
-
-Hi-Coding 배포 과정에서는 AWS EC2, MySQL RDS, Nginx, HTTPS, Docker, Jenkins를 사용했습니다.
-
-| 항목 | 구성 |
-|---|---|
-| Cloud | AWS |
-| Application Server | EC2 Ubuntu |
-| Database | MySQL RDS |
-| File Storage | AWS S3 |
-| Reverse Proxy | Nginx |
-| HTTPS | Certbot / Let's Encrypt |
-| CI/CD | Jenkins |
-| Container | Docker |
-| Registry | Docker Hub |
-
-배포 과정에서 다룬 주요 내용은 다음과 같습니다.
-
-- AWS EC2와 MySQL RDS 생성 및 연결
-- RDS public access 비활성화
-- EC2에서 SSH key 기반 접속 설정
-- EC2에 Java 17, Docker, Nginx 설치
-- Nginx reverse proxy 설정
-- Certbot을 이용한 HTTPS 인증서 발급 및 HTTP → HTTPS redirect
-- Fail2Ban을 이용한 Nginx 로그 기반 비정상 접근 차단
-- Jenkins를 Docker 컨테이너로 실행
-- Jenkins에서 GitHub, Docker Hub, SSH credential 등록
-- GitHub Webhook을 이용한 Jenkins pipeline trigger
-- Gradle build → Docker image build → Docker Hub push → EC2에서 pull/restart 배포 구성
-
----
+구체적인 설정과 문제 해결 과정은 [트러블슈팅 문서](docs/troubleshooting.md)에 정리했습니다.
 
 ## Jenkins CI/CD
 
-![Hi-Coding Jenkins CI/CD](docs/images/hi-coding-jenkins-ci-cd.png)
+GitHub 변경 사항을 Jenkins가 받아 Gradle 빌드와 Docker 이미지 게시를 수행하고, EC2에서 최신 이미지를 받아 컨테이너를 교체하는 방식으로 운영했습니다.
 
-Jenkins pipeline은 GitHub push 이후 소스 코드를 clone하고, Gradle build를 수행한 뒤 Docker image를 생성해 Docker Hub에 push하는 구조로 구성했습니다. 이후 EC2에서 최신 이미지를 pull하고 기존 컨테이너를 중지/삭제한 뒤 새 컨테이너를 실행했습니다.
+<details>
+<summary><b>Jenkins 배포 파이프라인 펼쳐 보기</b></summary>
 
-```text
-GitHub push
-→ Jenkins Webhook
-→ Jenkins Pipeline
-→ Gradle build
-→ Docker image build
-→ Docker Hub push
-→ EC2 docker pull
-→ 기존 컨테이너 stop/rm
-→ 새 컨테이너 run
-```
+![Hi-Coding Jenkins CI/CD](docs/images/hi-coding-jenkins-ci-cd.svg)
 
-자세한 내용은 [docs/jenkins-ci-cd.md](docs/jenkins-ci-cd.md)를 참고하세요.
+</details>
 
----
+[CI/CD 상세 문서](docs/jenkins-ci-cd.md)에서 Jenkins 실행 방식과 파이프라인 설정을 확인할 수 있습니다.
 
-## 프로젝트 구조
+## 상세 문서
 
-```text
-src/main/java/com/example/codingmall
-├── Cart, CartItem        # 장바구니
-├── Category              # 카테고리
-├── Config                # Security, Swagger, S3 설정
-├── Coupon, CouponPublish # 쿠폰 원본/발급 쿠폰
-├── Delivery              # 배송 상태 관리
-├── Device                # 재배 기기 등록
-├── Environment           # 사용자 식물 관리 환경
-├── Exception             # 전역 예외 처리
-├── Item                  # 상품
-├── Order, OrderItem      # 주문
-├── Payment               # 결제
-├── Plant                 # 식물 관리
-├── PlantGrowthLog        # 식물 성장 기록
-├── PlantRecommand        # 식물 추천
-├── S3                    # AWS S3 파일 업로드
-└── User                  # 회원, 인증, JWT, OAuth2
-```
-
----
-
-## 인증과 권한
-
-JWT는 `Authorization` 헤더의 Bearer 토큰으로 전달합니다.
-
-```http
-Authorization: Bearer <access-token>
-```
-
-SecurityConfig 기준 주요 권한은 다음과 같습니다.
-
-| 경로 | 접근 권한 |
-|---|---|
-| `/public/**` | 인증 없이 접근 |
-| `/swagger-ui/**`, `/v3/api-docs/**` | 인증 없이 접근 |
-| `/admin/**` | `ROLE_ADMIN` |
-| `/user/**` | `ROLE_ADMIN`, `ROLE_USER`, `ROLE_SOCIAL`, `ROLE_PLANT` |
-| `/plant/**` | `ROLE_ADMIN`, `ROLE_PLANT` |
-| 그 외 경로 | 인증 필요 |
-
-OAuth2 로그인 시작 경로는 다음과 같습니다.
-
-```text
-/oauth2/authorization/google
-/oauth2/authorization/naver
-```
-
----
-
-## 주요 API
-
-긴 API 목록은 README 본문에서 분리했습니다.
-
-- [API 목록 보기](docs/api.md)
-
-대표 API 그룹은 다음과 같습니다.
-
-| 영역 | 설명 |
-|---|---|
-| 인증/회원 | 회원가입, 로그인, 토큰 검증, 토큰 재발급, 회원 정보 조회 |
-| 상품/카테고리 | 상품 조회/검색, 관리자 상품 CRUD, 카테고리 관리 |
-| 장바구니 | 상품 담기, 조회, 수량 변경, 삭제 |
-| 주문/결제 | 단건 주문, 장바구니 주문, 결제 생성/처리/환불 |
-| 배송 | 배송 생성, 상태 변경, 조회 |
-| 쿠폰 | 쿠폰 생성, 발급, 생일 쿠폰 발급, 사용자 쿠폰 조회 |
-| 식물 관리 | 식물 등록/조회/수정/삭제, 성장 기록 관리 |
-| 기기/환경 | 기기 등록, 사용자 환경 정보 등록 |
-| 파일 | AWS S3 multipart 업로드 |
-| 추천 | MBTI 기반 식물 추천 |
-
----
-
-## 관련 문서
-
-- [API 목록](docs/api.md)
-- [배포 아카이브](docs/deployment-archive.md)
-- [Jenkins CI/CD 정리](docs/jenkins-ci-cd.md)
-- [AWS S3 연동 정리](docs/aws-s3.md)
-- [Home-Socket으로 개선한 점](docs/improvement-to-home-socket.md)
+- [주요 API](docs/api.md)
 - [트러블슈팅](docs/troubleshooting.md)
+- [AWS 배포 아카이브](docs/deployment-archive.md)
+- [Jenkins CI/CD](docs/jenkins-ci-cd.md)
+- [AWS S3](docs/aws-s3.md)
 
----
-
-## 참고 사항
-
-- 현재 운영 서버는 비용 관리 목적으로 종료된 상태입니다.
-- 배포 관련 문서에는 실제 secret이나 key를 포함하지 않고, 구조와 명령 흐름만 정리했습니다.
-- 본 프로젝트의 배포 경험을 바탕으로 Home-Socket에서 Redis, Kafka, GitHub Actions, Oracle Cloud 기반의 운영 구조를 추가로 구성했습니다.
+**후속 개인 프로젝트:** [Home-Socket](https://github.com/Dev-SSW/Home-Socket)

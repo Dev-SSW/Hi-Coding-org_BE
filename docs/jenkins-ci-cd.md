@@ -4,7 +4,7 @@ Hi-Coding Backend는 Jenkins를 Docker 컨테이너로 실행하고, GitHub Webh
 
 ## CI/CD 흐름
 
-![Hi-Coding Jenkins CI/CD](images/hi-coding-jenkins-ci-cd.png)
+![Hi-Coding Jenkins CI/CD](images/hi-coding-jenkins-ci-cd.svg)
 
 ```text
 GitHub push
@@ -182,18 +182,6 @@ Hi-Coding은 Docker image registry 기반 배포에 가깝게 구성했습니다
 | 운영 서버 동작 | pull, stop, rm, run |
 | 환경 변수 | EC2의 `.env`를 container에 volume mount |
 
-## Home-Socket 방식과의 차이
-
-| 항목 | Hi-Coding | Home-Socket |
-|---|---|---|
-| CI/CD 도구 | Jenkins | GitHub Actions |
-| 배포 단위 | Docker image | JAR |
-| 이미지 빌드 위치 | Jenkins | 운영 서버 |
-| 이미지 전달 | Docker Hub push/pull | SCP로 JAR upload |
-| 컨테이너 실행 | `docker run` 직접 실행 | `docker compose up` |
-| Rollback | 별도 구현 필요 | JAR backup 기반 rollback |
-| 여러 서비스 관리 | 개별 Docker 명령 중심 | Docker Compose service 중심 |
-
 ## 정리
 
-Hi-Coding의 Jenkins CI/CD 구성은 Docker image를 중심으로 배포를 자동화한 경험입니다. 이후 Home-Socket에서는 GitHub Actions와 Docker Compose를 이용해 app container만 재생성하고, health check와 rollback을 추가해 배포 안정성을 개선했습니다.
+GitHub Webhook, Jenkins, Docker Hub를 연동해 이미지 빌드·게시와 EC2 컨테이너 교체를 자동화했습니다. Docker 소켓 마운트 방식 및 주요 Jenkins 설정은 위 단계에 기록했습니다.

@@ -131,6 +131,3 @@ if (url != null && !url.trim().isEmpty()) {
 - 이미지 확장자와 MIME type 검증이 필요합니다.
 - 삭제 시 DB transaction과 S3 object 삭제 순서를 고려해야 합니다.
 
-## Home-Socket과의 차이
-
-Hi-Coding은 S3를 통해 파일 저장소를 애플리케이션 서버와 분리하는 경험을 했습니다. Home-Socket은 파일 저장소보다 Redis 캐싱, Kafka 이벤트 처리, WebSocket 알림, PostgreSQL/Flyway, GitHub Actions 기반 배포 안정화에 초점을 두었습니다.
